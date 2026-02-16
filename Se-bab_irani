@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سه باب - بازی ایرونی</title>
+<style>
+body{
+  margin:0;
+  font-family:tahoma;
+  text-align:center;
+  color:white;
+  background:#0d1b2a;
+}
+.screen{display:none;padding:20px}
+button{
+  padding:10px 20px;
+  font-size:18px;
+  margin:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+.correct{background:green}
+.wrong{background:red}
+.stage1{background:linear-gradient(to bottom,#1d3557,#457b9d)}
+.stage2{background:linear-gradient(to bottom,#6a040f,#9d0208)}
+.stage3{background:linear-gradient(to bottom,#3a5a40,#588157)}
+.bigText{
+  font-size:40px;
+  margin-top:40px;
+}
+.scoreBox{
+  margin-top:20px;
+  padding:10px;
+  border:2px solid white;
+  display:inline-block;
+  border-radius:10px;
+  font-size:20px;
+  min-width:120px;
+}
+</style>
+</head>
+<body>
+
+<div id="logo" class="screen">
+<h1 class="bigText">🎮 سه باب</h1>
+</div>
+
+<div id="title" class="screen">
+<h1 class="bigText">سه باب</h1>
+<h2>بازی ایرونی</h2>
+<button onclick="startGame()">ورود به بازی</button>
+</div>
+
+<div id="game" class="screen">
+<h2 id="question"></h2>
+<div id="answers"></div>
+<div id="result" class="bigText"></div>
+<div class="scoreBox">امتیاز سوال: <span id="questionScore">0</span></div>
+<button id="nextStageBtn" style="display:none" onclick="nextStage()">مرحله بعد</button>
+</div>
+
+<div id="final" class="screen">
+<h1 class="bigText">🎉 بازی تمام شد!</h1>
+<h2>امتیاز شما: <span id="totalScore">0</span>/20</h2>
+<button onclick="resetGame()">شروع دوباره</button>
+</div>
+
+<script>
+let questions = [
+  {q:"محل برخورد ارتفاع مثلث ها درون آن است.",a:["درست","غلط"],correct:0,score:2},
+  {q:"در حالت های اثبات همنهشتی مثلث کدام حالت وجود ندارد ؟",a:["سه زاویه ( ز ز ز )","سه ضلع ( ض ض ض )"],correct:0,score:2},
+  {q:"سارا تصمیم دارد برای شرکت در جشنواره خوارزمی در محور دست سازه ، یک ماکت از خانه خودشان بسازد . اگر سارا بخواهد این ماکت را با مقیاس ۱ به ۴۰ تهیه کند و اندازه طول و عرض و ارتفاع یکی از اتاق ها به ترتیب ۴ ، ۳ ، ۳ متر باشد ، طول ، عرض و ارتفاع این اتاق در ماکت چند سانتی متر خواهد بود ؟",a:["۱۰ ، ۷/۵ ، ۷/۵","۱۰/۵ ، ۷ ، ۷"],correct:0,score:3},
+  {q:"۲ به توان منفی سه و ۳ به توان منفی دو معکوس هستند.",a:["نادرست","درست"],correct:0,score:2},
+  {q:"۰/۰۰۰۰۰۷ به نماد علمی توان منفی است یا مثبت؟",a:["منفی","مثبت"],correct:0,score:2},
+  {q:"ریشه سوم ۶۴ برابر است با:",a:["۴","۸"],correct:0,score:2},
+  {q:"۲√۵۰+√۳۲-۲√۷۲ برابر است با:",a:["۲√۵","۲√۳"],correct:0,score:2},
+  {q:"(۲x-۳)² برابر است با:",a:["۴x²-۱۲x+۹","۴x²+۱۲-۹²"],correct:0,score:2},
+  {q:"۲x³-۱۸x تجزیه میشود به:",a:["۲x(x²-۶)","۲x(x-۶)"],correct:0,score:3}
+];
+
+let current = 0;
+let totalScore = 0;
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+// نمایش لوگو و بعد عنوان
+setTimeout(()=>{ showScreen("title"); },2000);
+showScreen("logo");
+
+function startGame(){
+  current = 0;
+  totalScore = 0;
+  showScreen("game");
+  loadQuestion();
+}
+
+function loadQuestion(){
+  document.getElementById("result").innerHTML="";
+  document.getElementById("nextStageBtn").style.display="none";
+
+  if(current>=questions.length){
+    document.getElementById("totalScore").innerText = totalScore;
+    showScreen("final");
+    return;
+  }
+
+  let stageClass = current<3?"stage1":current<6?"stage2":"stage3";
+  document.body.className=stageClass;
+
+  let q=questions[current];
+  document.getElementById("question").innerHTML=q.q;
+
+  let ansDiv=document.getElementById("answers");
+  ansDiv.innerHTML="";
+
+  q.a.forEach((text,index)=>{
+    let btn=document.createElement("button");
+    btn.innerText=text;
+    btn.onclick=()=>checkAnswer(index);
+    ansDiv.appendChild(btn);
+  });
+
+  // امتیاز سوال فعلی
+  document.getElementById("questionScore").innerText = q.score;
+}
+
+function checkAnswer(index){
+  let q=questions[current];
+  document.getElementById("answers").innerHTML="";
+  if(index==q.correct){
+    document.getElementById("result").innerHTML="✅ درسته";
+    document.getElementById("result").style.color="lime";
+    totalScore += q.score;
+  }else{
+    document.getElementById("result").innerHTML="❌ غلطه";
+    document.getElementById("result").style.color="red";
+  }
+
+  current++;
+  localStorage.setItem("progress",current);
+
+  if(current%3==0 && current<10){
+    document.getElementById("nextStageBtn").style.display="block";
+  }else{
+    setTimeout(loadQuestion,1500);
+  }
+}
+
+function nextStage(){
+  loadQuestion();
+}
+
+function resetGame(){
+  current = 0;
+  totalScore = 0;
+  localStorage.setItem("progress",0);
+  showScreen("game");
+  loadQuestion();
+}
+</script>
+
+</body>
+</html>
